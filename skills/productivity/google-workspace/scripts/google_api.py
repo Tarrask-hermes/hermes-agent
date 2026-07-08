@@ -527,6 +527,12 @@ def calendar_create(args):
         event["description"] = args.description
     if args.attendees:
         event["attendees"] = [{"email": e.strip()} for e in args.attendees.split(",") if e.strip()]
+    if args.reminders:
+        reminders_data = json.loads(args.reminders)
+        event["reminders"] = {
+            "useDefault": False,
+            "overrides": reminders_data
+        }
 
     if _gws_binary():
         result = _run_gws(
@@ -1111,6 +1117,7 @@ def main():
     p.add_argument("--location", default="")
     p.add_argument("--description", default="")
     p.add_argument("--attendees", default="", help="Comma-separated email addresses")
+    p.add_argument("--reminders", default="", help="JSON string of reminders (e.g. '[{\"method\": \"email\", \"minutes\": 1440}]')")
     p.add_argument("--calendar", default="primary")
     p.set_defaults(func=calendar_create)
 
